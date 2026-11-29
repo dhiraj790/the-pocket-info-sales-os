@@ -99,7 +99,8 @@ See [`docs/installation.md`](docs/installation.md) and [`docs/getting-started.md
 ## Configuration
 
 - **In-app Settings**: Business profile, default currency, quotation prefix/validity/terms, and tax rate are configured inside **Settings** and saved to SQLite.
-- **Optional AI Assistant**: The **AI Assistant** tab (`/api/ai/chat`) is **disabled by default** and requires creating a `.z-ai-config` file (`baseUrl` and `apiKey`; see [`.z-ai-config.example`](.z-ai-config.example) and [`docs/configuration.md`](docs/configuration.md)). Core CRM features require zero AI configuration or internet access.
+- **Built-in AI Assistant**: Works out of the box in **offline local-snapshot mode** (answering read-only questions directly from your SQLite database). Optionally, create a `.z-ai-config` file (`baseUrl` and `apiKey`; see [`.z-ai-config.example`](.z-ai-config.example)) to route prompts to a custom LLM endpoint.
+- **Local MCP Server (`mcp-server/`)**: Included in both the repository and portable ZIP (`mcp-server/index.ts` for Bun, `mcp-server/index.mjs` for Node.js/Electron). See [`mcp-server/README.md`](mcp-server/README.md).
 
 ---
 
@@ -129,9 +130,7 @@ See [`docs/installation.md`](docs/installation.md) and [`docs/getting-started.md
 
 ## Known Limitations
 
-- **Source tree status**: This repository currently includes the Electron main process (`resources/app/main.js`), standalone server entry (`resources/app/server/server.js`), Prisma schema/seed (`resources/app/server/prisma/`), packaging/test scripts, and documentation. The uncompiled Next.js `src/` TypeScript/React pages are not yet published here (the compiled `.next-salesos` standalone bundle is distributed in the portable release ZIP).
-- **MCP Server**: **Settings -> MCP & AI** displays instructions referencing `mcp-server/index.ts`, which is not bundled in `v0.9.0`.
-- **Database Restore**: Restoring a `.db` backup via **Settings -> Data** requires closing and reopening `SalesOS.exe` so Prisma reloads the replaced file.
+- **Source tree status**: This repository currently includes the Electron main process (`resources/app/main.js`), standalone server entry (`resources/app/server/server.js`), local MCP server (`mcp-server/`), Prisma schema/seed (`resources/app/server/prisma/`), packaging/test scripts, and documentation. The uncompiled Next.js `src/` TypeScript/React pages are not yet published here (the compiled `.next-salesos` standalone bundle is distributed in the portable release ZIP).
 
 See [`docs/roadmap.md`](docs/roadmap.md) for planned `v1.0.0` improvements.
 

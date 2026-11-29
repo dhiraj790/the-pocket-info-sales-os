@@ -23,10 +23,12 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Verify Electron & server JavaScript syntax
+      - name: Verify Electron, server, and MCP JavaScript syntax
         run: |
           node --check resources/app/main.js
           node --check resources/app/server/server.js
+          node --check mcp-server/core.mjs
+          node --check mcp-server/index.mjs
 
       - name: Verify required community, licensing & security files
         shell: pwsh

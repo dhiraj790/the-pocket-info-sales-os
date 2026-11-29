@@ -39,7 +39,10 @@ $RequiredPaths = @(
     "resources\app\server\package.json",
     "resources\app\server\db\custom.db",
     "resources\app\server\.next-salesos",
-    "resources\app\server\node_modules"
+    "resources\app\server\node_modules",
+    "mcp-server\core.mjs",
+    "mcp-server\index.ts",
+    "mcp-server\index.mjs"
 )
 
 foreach ($rel in $RequiredPaths) {
@@ -87,9 +90,10 @@ foreach ($f in $TopFiles) {
     }
 }
 
-# Copy locales & resources
+# Copy locales, resources, and bundled local MCP server
 Copy-Item (Join-Path $RepoRoot "locales") -Destination (Join-Path $StageApp "locales") -Recurse -Force
 Copy-Item (Join-Path $RepoRoot "resources") -Destination (Join-Path $StageApp "resources") -Recurse -Force
+Copy-Item (Join-Path $RepoRoot "mcp-server") -Destination (Join-Path $StageApp "mcp-server") -Recurse -Force
 
 # Remove any accidental secrets, logs, or temp DB files inside staged resources
 Get-ChildItem -Path $StageApp -Recurse -Force -Include ".env", ".env.local", ".z-ai-config", "*.log", "*.tmp", "*.restore", "*.bak", "Thumbs.db", ".DS_Store" |

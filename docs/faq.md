@@ -21,10 +21,7 @@ Open **Settings -> Data** and click **Clear all CRM data**. Then fill in your co
 No. Sales OS is a single-user, local-first desktop application using SQLite (`127.0.0.1`). It is designed for freelancers, independent consultants, agencies, and small business owners managing their workflow on one machine.
 
 ### Why is this release versioned `v0.9.0` instead of `v1.0.0`?
-While the core CRM desktop application is fully functional, three gaps remain before calling it `v1.0.0`:
-1. The uncompiled Next.js TypeScript/React `src/` source tree is not yet committed alongside the Electron shell and Prisma schema.
-2. The `mcp-server/` folder referenced in **Settings -> MCP & AI** is not bundled in the portable archive.
-3. The **AI Assistant** requires manual `.z-ai-config` setup.
+While the core CRM desktop application, local MCP server (`mcp-server/`), offline AI snapshot mode, and Windows backup/restore are all working and verified, the uncompiled Next.js TypeScript/React `src/` source tree is not yet included in this repository alongside the Electron shell, server entry, MCP server, and Prisma schema.
 
 See [Roadmap](roadmap.md) and [Audit Report](audit-report.md) for full details.
 

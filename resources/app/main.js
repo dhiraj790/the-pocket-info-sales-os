@@ -34,6 +34,18 @@ function ensureDatabase() {
   const dir = dataDir();
   fs.mkdirSync(dir, { recursive: true });
   const dbPath = databasePath();
+  const pendingRestore = `${dbPath}.restore`;
+  if (fs.existsSync(pendingRestore)) {
+    try {
+      fs.copyFileSync(pendingRestore, dbPath);
+      fs.unlinkSync(pendingRestore);
+    } catch (err) {
+      dialog.showErrorBox(
+        'Sales OS - restore problem',
+        'Could not apply pending database restore:\n' + String(err)
+      );
+    }
+  }
   if (!fs.existsSync(dbPath)) {
     const demo = path.join(__dirname, 'server', 'db', 'custom.db');
     try {

@@ -25,11 +25,11 @@ If you run `resources/app/server/server.js` manually during development, see [`.
 
 ---
 
-## 3. Optional AI Assistant Configuration (`.z-ai-config`)
+## 3. Built-in AI Assistant & Optional `.z-ai-config`
 
-The **AI Assistant** tab (`/api/ai/chat`) is **optional** and **not required** for any CRM feature.
+The **AI Assistant** tab (`POST /api/ai/chat`) works **offline out of the box** in local read-only snapshot mode, answering questions directly from your SQLite database without any API key or internet connection.
 
-It uses `z-ai-web-dev-sdk`, which checks for a JSON configuration file named `.z-ai-config` in the following locations (in priority order):
+To optionally connect an external LLM provider, create a `.z-ai-config` JSON file in one of these locations (in priority order):
 1. Application server working directory (`resources/app/server/.z-ai-config`)
 2. Your Windows user home directory (`%USERPROFILE%\.z-ai-config`)
 3. `/etc/.z-ai-config` (Linux/macOS only)
@@ -46,6 +46,6 @@ Template (see [`.z-ai-config.example`](../.z-ai-config.example)):
 
 ---
 
-## 4. Known Note on `Settings -> MCP & AI`
+## 4. Local MCP Server (`mcp-server/`)
 
-The UI in `v0.9.0` displays instructions referencing a local `mcp-server/` directory for Claude Desktop / Cursor. That `mcp-server/` directory is **not bundled** in the `v0.9.0` Windows portable package. See [`docs/audit-report.md`](audit-report.md) and [`docs/roadmap.md`](roadmap.md).
+Sales OS includes a local stdio MCP server in [`mcp-server/`](../mcp-server/README.md) (`mcp-server/index.ts` for Bun and `mcp-server/index.mjs` for Node.js or `SalesOS.exe`). Every write operation validates inputs and logs entries to `Activity` and `AuditLog` with `source: "mcp"`.

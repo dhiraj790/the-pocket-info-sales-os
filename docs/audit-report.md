@@ -30,12 +30,15 @@
 - **Email Templates & Reports & Activity History**: 13 variable-based templates, multi-tab analytics (`GET /api/reports`), audit log (`GET /api/activities`), global search (`GET /api/search`).
 - **Settings & Backup/Restore**: Business/Sales preferences, raw SQLite download (`GET /api/settings/backup`), SQLite upload restore (`POST /api/settings/restore`), full JSON export (`GET /api/settings/export-all`), demo reset (`POST /api/demo-data`).
 
-### Incomplete / Mismatched / Not Present
+### Incomplete / Remaining Gaps
 1. **Uncompiled `src/` missing**: The Next.js `.tsx`/`.ts` source tree originally built in `/home/z/my-project` is not included in the portable folder; only compiled `.next-salesos/` output is present.
-2. **Bundled `mcp-server/` missing**: The UI (`Settings -> MCP & AI` and `AI Assistant`) instructs users to run `mcp-server/index.ts` with `bun`, which does not exist in the distribution.
-3. **AI Assistant requires `.z-ai-config`**: `POST /api/ai/chat` calls `z-ai-web-dev-sdk`, returning HTTP `500` when `.z-ai-config` is missing.
-4. **Proposals UI**: `Proposal` model exists in `schema.prisma` and `seed.ts` (`PP-2025-001`), though navigation exposes `Offers & Quotations` without a dedicated `/api/proposals` API route.
-5. **Tauri scripts in `server/package.json`**: `tauri:prepare`, `icons:generate`, and `tauri` scripts exist in `package.json`, while `scripts/prepare-tauri.mjs` and `scripts/generate-icons.mjs` are absent (packaging was switched to Electron).
+2. **Proposals UI**: `Proposal` model exists in `schema.prisma` and `seed.ts` (`PP-2025-001`), though navigation exposes `Offers & Quotations` without a dedicated `/api/proposals` API route.
+3. **Tauri scripts in `server/package.json`**: `tauri:prepare`, `icons:generate`, and `tauri` scripts exist in `package.json`, while `scripts/prepare-tauri.mjs` and `scripts/generate-icons.mjs` are absent (packaging uses Electron).
+
+### Resolved During Release Preparation (`v0.9.0`)
+- **Bundled `mcp-server/` implemented**: Added `mcp-server/core.mjs`, `mcp-server/index.ts` (Bun), and `mcp-server/index.mjs` (Node.js/Electron) implementing 13 validated MCP tools with `Activity` + `AuditLog` (`source: "mcp"`) tracking.
+- **Offline AI Assistant fallback**: `resources/app/server/server.js` now provides a read-only local SQLite snapshot analyzer on `POST /api/ai/chat` when `.z-ai-config` is absent (avoiding HTTP `500`), while still delegating to `z-ai-web-dev-sdk` when `.z-ai-config` is configured.
+- **Windows Database Restore lock fix**: `resources/app/server/server.js` now shares `globalThis.prisma` and cleanly calls `$disconnect()` / `$connect()` around replacing `custom.db` on `POST /api/settings/restore` (tested and verified without Windows `EPERM` errors), with startup `.restore` handling in `resources/app/main.js`.
 
 ---
 

@@ -8,6 +8,7 @@ Verifies:
 4. End-to-end Lead create -> read -> delete persistence against SQLite.
 """
 
+import base64
 import json
 import os
 import shutil
@@ -166,7 +167,38 @@ def test_runtime_server() -> None:
                 deleted = json.loads(r.read().decode("utf-8"))
                 assert deleted.get("ok") is True
 
-            print(f"[PASS] Verified {len(endpoints)} API endpoints, CSV export, and SQLite CRUD persistence.")
+            # Verify AI Assistant offline fallback (when .z-ai-config is absent)
+            ai_req = urllib.request.Request(
+                base + "/api/ai/chat",
+                data=json.dumps({"question": "Which leads should I contact today?"}).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            with urllib.request.urlopen(ai_req, timeout=10) as r:
+                ai_res = json.loads(r.read().decode("utf-8"))
+                assert ai_res.get("ok") is True and ai_res["data"].get("reply"), f"Unexpected AI reply: {ai_res}"
+
+            # Verify Windows-safe SQLite database backup & restore without EPERM lock
+            with urllib.request.urlopen(base + "/api/settings/backup", timeout=10) as r:
+                backup_bytes = r.read()
+                assert backup_bytes.startswith(b"SQLite format 3"), "Invalid backup header"
+
+            restore_req = urllib.request.Request(
+                base + "/api/settings/restore",
+                data=json.dumps({"data": base64.b64encode(backup_bytes).decode("ascii")}).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            with urllib.request.urlopen(restore_req, timeout=10) as r:
+                restore_res = json.loads(r.read().decode("utf-8"))
+                assert restore_res.get("ok") is True and restore_res["data"].get("restored") is True, restore_res
+
+            # Verify Prisma works immediately after live restore
+            with urllib.request.urlopen(base + "/api/leads", timeout=10) as r:
+                after_restore = json.loads(r.read().decode("utf-8"))
+                assert after_restore.get("ok") is True
+
+            print(f"[PASS] Verified {len(endpoints)} API endpoints, CSV export, SQLite CRUD, AI offline mode, and live DB restore.")
         finally:
             proc.terminate()
             try:
@@ -176,6 +208,62 @@ def test_runtime_server() -> None:
                 proc.wait(timeout=5)
 
 
+def test_mcp_server() -> None:
+    mcp_entry = ROOT / "mcp-server" / "index.mjs"
+    assert mcp_entry.exists(), f"Missing MCP entrypoint: {mcp_entry}"
+    assert (ROOT / "mcp-server" / "index.ts").exists(), "Missing mcp-server/index.ts"
+
+    if not (SALESOS_EXE.exists() and DEMO_DB.exists()):
+        print("[SKIP] Portable runtime binaries not present; skipping live MCP stdio test.")
+        return
+
+    with tempfile.TemporaryDirectory(prefix="salesos-mcp-") as tmpdir:
+        tmp_db = Path(tmpdir) / "mcp_custom.db"
+        shutil.copy2(DEMO_DB, tmp_db)
+
+        env = os.environ.copy()
+        env["ELECTRON_RUN_AS_NODE"] = "1"
+        env["DATABASE_URL"] = "file:" + str(tmp_db).replace("\\", "/")
+        if PRISMA_ENGINE.exists():
+            env["PRISMA_QUERY_ENGINE_LIBRARY"] = str(PRISMA_ENGINE)
+
+        requests = "\n".join([
+            json.dumps({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2024-11-05", "capabilities": {}, "clientInfo": {"name": "test", "version": "1.0"}}}),
+            json.dumps({"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}}),
+            json.dumps({"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "get_crm_summary", "arguments": {}}}),
+            json.dumps({"jsonrpc": "2.0", "id": 4, "method": "tools/call", "params": {"name": "create_lead", "arguments": {"contactName": "MCP Verify Lead", "businessName": "MCP Verify Co"}}}),
+        ]) + "\n"
+
+        proc = subprocess.run(
+            [str(SALESOS_EXE), str(mcp_entry)],
+            input=requests,
+            text=True,
+            capture_output=True,
+            env=env,
+            timeout=20,
+        )
+        assert proc.returncode == 0, f"MCP server failed ({proc.returncode}): {proc.stderr}"
+        lines = [json.loads(line) for line in proc.stdout.strip().splitlines() if line.strip()]
+        assert len(lines) == 4, f"Expected 4 JSON-RPC responses, got {len(lines)}: {lines}"
+        assert lines[0]["result"]["serverInfo"]["name"] == "pocket-info-salesos"
+        assert len(lines[1]["result"]["tools"]) >= 13
+        summary = json.loads(lines[2]["result"]["content"][0]["text"])
+        assert summary["leads"] == 14, f"Unexpected MCP summary: {summary}"
+        created = json.loads(lines[3]["result"]["content"][0]["text"])
+        assert created["code"] == "LD-000015", f"Unexpected MCP lead: {created}"
+
+        # Confirm MCP activity + audit log written
+        conn = sqlite3.connect(str(tmp_db))
+        try:
+            act_cnt = conn.execute("SELECT COUNT(*) FROM Activity WHERE source='mcp'").fetchone()[0]
+            aud_cnt = conn.execute("SELECT COUNT(*) FROM AuditLog WHERE source='mcp'").fetchone()[0]
+            assert act_cnt == 1 and aud_cnt == 1, f"Expected MCP audit logs, got activity={act_cnt}, audit={aud_cnt}"
+        finally:
+            conn.close()
+    print("[PASS] Verified local MCP stdio server (initialize, tools/list, get_crm_summary, create_lead, MCP audit logging).")
+
+
 if __name__ == "__main__":
     test_static_files_and_clean_db()
     test_runtime_server()
+    test_mcp_server()
