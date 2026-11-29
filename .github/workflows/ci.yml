@@ -1,0 +1,66 @@
+name: Verify Repository & Runtime Scripts
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  verify:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Verify Electron & server JavaScript syntax
+        run: |
+          node --check resources/app/main.js
+          node --check resources/app/server/server.js
+
+      - name: Verify required community, licensing & security files
+        shell: pwsh
+        run: |
+          $required = @(
+            "README.md",
+            "LICENSE",
+            "LICENSE.electron.txt",
+            "THIRD-PARTY-NOTICES.md",
+            "CHANGELOG.md",
+            "CONTRIBUTING.md",
+            "CODE_OF_CONDUCT.md",
+            "SECURITY.md",
+            "SUPPORT.md",
+            ".gitignore",
+            ".env.example",
+            ".z-ai-config.example",
+            ".github/FUNDING.yml",
+            "resources/app/server/prisma/schema.prisma",
+            "resources/app/server/prisma/seed.ts"
+          )
+          foreach ($f in $required) {
+            if (-not (Test-Path $f)) { throw "Missing required file: $f" }
+          }
+
+      - name: Scan for forbidden secrets or local database commits
+        shell: pwsh
+        run: |
+          $forbidden = Get-ChildItem -Recurse -Force -Include ".env", ".z-ai-config", "*.db", "*.sqlite", "*.sqlite3" |
+            Where-Object { $_.FullName -notmatch '\\\.git\\' }
+          if ($forbidden) {
+            $forbidden | ForEach-Object { Write-Error "Forbidden file tracked in repo: $($_.FullName)" }
+            exit 1
+          }
+
+      - name: Run static verification tests
+        run: python tests/verify_app.py

@@ -1,0 +1,477 @@
+generator client {
+  provider      = "prisma-client-js"
+  // "windows" ships the Windows query engine inside the desktop bundle
+  binaryTargets = ["native", "windows"]
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================
+// THE POCKET INFO - SALES OS : Database Schema
+// Money is ALWAYS stored as integer minor units (paise/cents)
+// in fields suffixed with "Minor". Never floating point.
+// JSON arrays/objects are stored as JSON strings (SQLite).
+// ============================================================
+
+// Key-value application settings (business profile, counters, prefs...)
+model Setting {
+  id        String   @id
+  value     String // JSON-encoded value
+  updatedAt DateTime @updatedAt
+}
+
+// Single local user profile (local-first app, no cloud accounts)
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  email     String?
+  role      String   @default("Administrator")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Company {
+  id          String   @id @default(cuid())
+  name        String
+  website     String?
+  industry    String?
+  location    String?
+  country     String?
+  size        String?
+  description String?
+  linkedinUrl String?
+  source      String?
+  notes       String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  contacts      Contact[]
+  leads         Lead[]
+  opportunities Opportunity[]
+
+  @@index([name])
+  @@index([website])
+  @@index([industry])
+}
+
+model Contact {
+  id                      String   @id @default(cuid())
+  name                    String
+  position                String?
+  email                   String?
+  phone                   String?
+  whatsapp                String?
+  companyId               String?
+  company                 Company? @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  isDecisionMaker         Boolean  @default(false)
+  communicationPreference String?
+  notes                   String?
+  createdAt               DateTime @default(now())
+  updatedAt               DateTime @updatedAt
+
+  leads         Lead[]
+  opportunities Opportunity[]
+
+  @@index([name])
+  @@index([email])
+  @@index([companyId])
+}
+
+model Tag {
+  id    String @id @default(cuid())
+  name  String @unique
+  color String @default("#9AA4AF")
+
+  leads LeadTag[]
+}
+
+model Lead {
+  id                 String    @id @default(cuid())
+  code               String    @unique
+  contactName        String
+  businessName       String?
+  websiteUrl         String?
+  email              String?
+  phone              String?
+  whatsapp           String?
+  country            String?
+  state              String?
+  city               String?
+  industry           String?
+  businessSize       String?
+  serviceInterest    String?
+  source             String    @default("Manual Entry")
+  status             String    @default("New")
+  temperature        String    @default("Warm")
+  budgetMinor        Int?
+  expectedValueMinor Int?
+  currency           String    @default("INR")
+  assignedTo         String?
+  lastContactAt      DateTime?
+  nextFollowUpAt     DateTime?
+  notes              String?
+  companyId          String?
+  company            Company?  @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  contactId          String?
+  contact            Contact?  @relation(fields: [contactId], references: [id], onDelete: SetNull)
+  convertedCustomerId String?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+  deletedAt          DateTime?
+
+  tags        LeadTag[]
+  followUps   FollowUp[]
+  tasks       Task[]
+  quotations  Quotation[]
+  proposals   Proposal[]
+
+  @@index([status])
+  @@index([source])
+  @@index([email])
+  @@index([businessName])
+  @@index([contactName])
+  @@index([nextFollowUpAt])
+  @@index([createdAt])
+  @@index([deletedAt])
+}
+
+model LeadTag {
+  leadId String
+  tagId  String
+  lead   Lead @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  tag    Tag  @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([leadId, tagId])
+}
+
+model ServiceCategory {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  description String?
+  active      Boolean  @default(true)
+  sortOrder   Int      @default(0)
+
+  services Service[]
+  packages Package[]
+
+  @@index([sortOrder])
+}
+
+model Service {
+  id              String   @id @default(cuid())
+  categoryId      String
+  category        ServiceCategory @relation(fields: [categoryId], references: [id])
+  name            String
+  description     String?
+  deliverables    String? // JSON string array
+  basePriceMinor  Int      @default(0)
+  minPriceMinor   Int      @default(0)
+  currency        String   @default("INR")
+  deliveryTimeline String?
+  revisionPolicy  String?
+  addOns          String? // JSON string array of { name, priceMinor }
+  active          Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  packages Package[]
+
+  @@index([categoryId])
+  @@index([name])
+}
+
+model Package {
+  id          String   @id @default(cuid())
+  name        String
+  serviceId   String?
+  service     Service? @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+  categoryId  String?
+  category    ServiceCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  description String?
+  features    String? // JSON string array
+  priceMinor  Int      @default(0)
+  currency    String   @default("INR")
+  deliveryDays Int?
+  active      Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([serviceId])
+  @@index([categoryId])
+}
+
+model Opportunity {
+  id                String    @id @default(cuid())
+  name              String
+  leadId            String?
+  companyId         String?
+  company           Company?  @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  contactId         String?
+  contact           Contact?  @relation(fields: [contactId], references: [id], onDelete: SetNull)
+  category          String?
+  services          String? // JSON string array of service names
+  valueMinor        Int       @default(0)
+  currency          String    @default("INR")
+  probability       Int       @default(50)
+  expectedCloseDate DateTime?
+  stage             String    @default("New Opportunity")
+  nextAction        String?
+  notes             String?
+  quotationId       String?
+  status            String    @default("open") // open | won | lost
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  followUps FollowUp[]
+  tasks     Task[]
+  proposals Proposal[]
+
+  @@index([stage])
+  @@index([status])
+  @@index([companyId])
+}
+
+model Quotation {
+  id               String    @id @default(cuid())
+  number           String    @unique
+  leadId           String?
+  lead             Lead?     @relation(fields: [leadId], references: [id], onDelete: SetNull)
+  companyId        String?
+  customerName     String
+  companyName      String?
+  clientEmail      String?
+  clientPhone      String?
+  category         String?
+  currency         String    @default("INR")
+  subtotalMinor    Int       @default(0)
+  discountType     String    @default("none") // none | percent | fixed
+  discountValue    Float     @default(0)
+  discountMinor    Int       @default(0)
+  taxPercent       Float     @default(0)
+  taxMinor         Int       @default(0)
+  totalMinor       Int       @default(0)
+  paymentTerms     String?
+  deliveryTimeline String?
+  validUntil       DateTime?
+  terms            String?
+  internalNotes    String?
+  status           String    @default("Draft")
+  revision         Int       @default(0)
+  parentId         String?
+  opportunityId    String?
+  sentAt           DateTime?
+  acceptedAt       DateTime?
+  rejectedAt       DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  items QuotationItem[]
+
+  @@index([status])
+  @@index([number])
+  @@index([createdAt])
+}
+
+model QuotationItem {
+  id            String  @id @default(cuid())
+  quotationId   String
+  quotation     Quotation @relation(fields: [quotationId], references: [id], onDelete: Cascade)
+  description   String
+  detail        String?
+  quantity      Float   @default(1)
+  unitPriceMinor Int    @default(0)
+  totalMinor    Int     @default(0)
+  sortOrder     Int     @default(0)
+
+  @@index([quotationId])
+}
+
+model Proposal {
+  id           String   @id @default(cuid())
+  number       String   @unique
+  leadId       String?
+  lead         Lead?    @relation(fields: [leadId], references: [id], onDelete: SetNull)
+  companyId    String?
+  opportunityId String?
+  opportunity  Opportunity? @relation(fields: [opportunityId], references: [id], onDelete: SetNull)
+  title        String
+  clientName   String?
+  sections     String? // JSON string array of { heading, body }
+  status       String   @default("Draft")
+  currency     String   @default("INR")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([status])
+}
+
+model FollowUp {
+  id            String    @id @default(cuid())
+  leadId        String?
+  lead          Lead?     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  opportunityId String?
+  opportunity   Opportunity? @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+  companyId     String?
+  dueAt         DateTime
+  channel       String    @default("Email")
+  purpose       String?
+  notes         String?
+  priority      String    @default("Medium")
+  status        String    @default("pending") // pending | completed | cancelled
+  completedAt   DateTime?
+  outcome       String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([dueAt])
+  @@index([status])
+  @@index([leadId])
+}
+
+model Task {
+  id            String    @id @default(cuid())
+  title         String
+  description   String?
+  leadId        String?
+  lead          Lead?     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  companyId     String?
+  opportunityId String?
+  opportunity   Opportunity? @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+  dueAt         DateTime?
+  priority      String    @default("Medium")
+  status        String    @default("pending") // pending | completed | cancelled
+  category      String?
+  completedAt   DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([dueAt])
+  @@index([status])
+}
+
+model Customer {
+  id          String   @id @default(cuid())
+  leadId      String?
+  companyId   String?
+  name        String
+  email       String?
+  phone       String?
+  whatsapp    String?
+  companyName String?
+  country     String?
+  notes       String?
+  convertedAt DateTime @default(now())
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  projects  Project[]
+  payments  Payment[]
+
+  @@index([name])
+  @@index([email])
+}
+
+model Project {
+  id                String    @id @default(cuid())
+  code              String    @unique
+  customerId        String
+  customer          Customer  @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  name              String
+  category          String?
+  scope             String?
+  agreedAmountMinor Int       @default(0)
+  currency          String    @default("INR")
+  startDate         DateTime?
+  expectedEndDate   DateTime?
+  status            String    @default("Not Started")
+  owner             String?
+  deliverables      String? // JSON string array
+  notes             String?
+  quotationId       String?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  payments Payment[]
+
+  @@index([customerId])
+  @@index([status])
+  @@index([code])
+}
+
+model Payment {
+  id          String   @id @default(cuid())
+  customerId  String
+  customer    Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  projectId   String?
+  project     Project? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  quotationId String?
+  amountMinor Int      @default(0)
+  currency    String   @default("INR")
+  method      String?
+  reference   String?
+  paidAt      DateTime @default(now())
+  status      String   @default("Paid") // Paid | Refunded
+  notes       String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([customerId])
+  @@index([projectId])
+  @@index([paidAt])
+}
+
+model EmailTemplate {
+  id        String   @id @default(cuid())
+  category  String
+  name      String
+  subject   String
+  body      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([category])
+}
+
+model Activity {
+  id          String   @id @default(cuid())
+  type        String // created | updated | deleted | stage_changed | status_changed | converted | payment | note | import | export | backup
+  entity      String // lead | company | contact | opportunity | quotation | ...
+  entityId    String?
+  entityName  String?
+  description String
+  meta        String? // JSON string
+  source      String   @default("app") // app | mcp | ai
+  createdAt   DateTime @default(now())
+
+  @@index([entityId])
+  @@index([entity])
+  @@index([createdAt])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  action    String
+  entity    String
+  entityId  String?
+  payload   String? // JSON string snapshot
+  source    String   @default("app") // app | mcp
+  createdAt DateTime @default(now())
+
+  @@index([entity])
+  @@index([createdAt])
+}
+
+model PipelineStage {
+  id         String  @id @default(cuid())
+  name       String  @unique
+  sortOrder  Int
+  probability Int    @default(50)
+  kind       String  @default("open") // open | won | lost
+  color      String  @default("#9AA4AF")
+
+  @@index([sortOrder])
+}

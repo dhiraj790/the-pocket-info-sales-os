@@ -1,0 +1,5 @@
+{
+  "_comment": "Optional configuration for the built-in read-only AI Assistant (/api/ai/chat). Copy to .z-ai-config in your user home directory or application server directory and replace with your provider credentials. Never commit .z-ai-config.",
+  "baseUrl": "https://api.example.com/v1",
+  "apiKey": "replace-with-your-api-key"
+}

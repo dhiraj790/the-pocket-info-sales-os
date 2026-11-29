@@ -1,0 +1,7 @@
+{
+  "name": "salesos",
+  "productName": "Sales OS",
+  "version": "1.0.0",
+  "description": "The Pocket Info - Sales OS desktop CRM",
+  "main": "main.js"
+}
