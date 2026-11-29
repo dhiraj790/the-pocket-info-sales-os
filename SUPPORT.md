@@ -11,7 +11,7 @@ If you need help installing, configuring, or using **The Pocket Info – Sales O
    - [Troubleshooting](docs/troubleshooting.md)
    - [Frequently Asked Questions (FAQ)](docs/faq.md)
 2. **Bug Reports & Feature Requests**:
-   - Search existing [GitHub Issues](../../issues) first to see if your question or issue is already tracked.
+   - Search existing [GitHub Issues](https://github.com/dhiraj790/the-pocket-info-sales-os/issues) first to see if your question or issue is already tracked.
    - Open a new issue using the appropriate template (Bug Report, Feature Request, or Documentation).
 3. **Security Issues**:
    - Do not open public issues for security vulnerabilities. See [SECURITY.md](SECURITY.md).

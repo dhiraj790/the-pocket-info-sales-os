@@ -12,7 +12,7 @@
 
 ## Portable Installation Steps
 
-1. Go to [GitHub Releases](../../releases) and download `SalesOS-Windows-Portable-v0.9.0.zip`.
+1. Go to [GitHub Releases](https://github.com/dhiraj790/the-pocket-info-sales-os/releases) and download `SalesOS-Windows-Portable-v0.9.0.zip`.
 2. *(Optional but recommended)* Verify the SHA-256 checksum against `SalesOS-Windows-Portable-v0.9.0.zip.sha256`:
    ```powershell
    Get-FileHash .\SalesOS-Windows-Portable-v0.9.0.zip -Algorithm SHA256

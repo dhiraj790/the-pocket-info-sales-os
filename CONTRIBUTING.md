@@ -40,7 +40,7 @@ Contributions right now are especially welcome for:
 - **Node.js 20+** (for syntax checks and Prisma CLI if working on schema/seed)
 - **Python 3.10+** (for running the automated API smoke test suite in `tests/verify_app.py`)
 - **PowerShell 5.1+** (for packaging scripts in `scripts/`)
-- **Portable Runtime Binary**: To run and test the desktop shell locally, download `SalesOS-Windows-Portable-v0.9.0.zip` from [GitHub Releases](../../releases) and extract the Electron runtime files alongside your working copy (they are `.gitignore`d so they will never pollute your commits).
+- **Portable Runtime Binary**: To run and test the desktop shell locally, download `SalesOS-Windows-Portable-v0.9.0.zip` from [GitHub Releases](https://github.com/dhiraj790/the-pocket-info-sales-os/releases) and extract the Electron runtime files alongside your working copy (they are `.gitignore`d so they will never pollute your commits).
 
 ### 3. Running Locally for Testing
 

@@ -6,7 +6,7 @@ Welcome to **The Pocket Info – Sales OS** — a local-first Windows desktop CR
 
 ## 1. Download & Launch (Under 2 Minutes)
 
-1. Download **`SalesOS-Windows-Portable-v0.9.0.zip`** from the [GitHub Releases](../../releases) page.
+1. Download **`SalesOS-Windows-Portable-v0.9.0.zip`** from the [GitHub Releases](https://github.com/dhiraj790/the-pocket-info-sales-os/releases) page.
 2. Extract the entire ZIP archive to a regular folder where you have write permissions, for example:
    `C:\Users\<YourName>\Apps\SalesOS\`
    *(Avoid extracting inside `C:\Program Files\` so Windows permissions do not interfere.)*

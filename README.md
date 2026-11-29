@@ -8,7 +8,7 @@
 
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 [![Platform: Windows x64](https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-0078D6.svg)](docs/installation.md)
-[![Release: v0.9.0 Portable](https://img.shields.io/badge/Release-v0.9.0%20Portable%20Beta-e47b39.svg)](../../releases)
+[![Release: v0.9.0 Portable](https://img.shields.io/badge/Release-v0.9.0%20Portable%20Beta-e47b39.svg)](https://github.com/dhiraj790/the-pocket-info-sales-os/releases)
 [![Local-First: SQLite](https://img.shields.io/badge/Data-Local--First%20SQLite-299d72.svg)](docs/privacy.md)
 [![Buy Me a Coffee](https://img.shields.io/badge/Support-Buy%20Me%20a%20Coffee-FFDD00.svg?logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/thepocketinfo)
 
@@ -26,7 +26,7 @@
 
 ## Download Latest Windows Release
 
-- **Portable Package (`v0.9.0` Beta)**: Download `SalesOS-Windows-Portable-v0.9.0.zip` and verify its `.sha256` checksum on the [GitHub Releases](../../releases) page.
+- **Portable Package (`v0.9.0` Beta)**: Download `SalesOS-Windows-Portable-v0.9.0.zip` and verify its `.sha256` checksum on the [GitHub Releases](https://github.com/dhiraj790/the-pocket-info-sales-os/releases) page.
 - **No installer required**: Extract the ZIP to a writable folder and double-click `SalesOS.exe`.
 - **Zero prerequisites**: Electron, Node.js runtime, Chromium, and the Prisma Windows SQLite engine are all bundled.
 
@@ -86,7 +86,7 @@ When you launch `SalesOS.exe`:
 
 ## Installation & First-Time Setup
 
-1. Download `SalesOS-Windows-Portable-v0.9.0.zip` from [Releases](../../releases).
+1. Download `SalesOS-Windows-Portable-v0.9.0.zip` from [Releases](https://github.com/dhiraj790/the-pocket-info-sales-os/releases).
 2. Extract the archive to a writable folder (e.g., `C:\Apps\SalesOS\`).
 3. Double-click `SalesOS.exe` *(if Windows SmartScreen prompts on first run, click **More info -> Run anyway** after verifying the SHA-256 checksum)*.
 4. Explore the pre-seeded demo data, then go to **Settings -> Data -> Clear all CRM data** when you are ready to enter your own business records.
@@ -172,4 +172,4 @@ You can also view [`SUPPORT.md`](SUPPORT.md) or open [`docs/support.html`](docs/
 - **Website**: [https://thepocketinfo.com](https://thepocketinfo.com)
 - **Support / Donations**: [https://buymeacoffee.com/thepocketinfo](https://buymeacoffee.com/thepocketinfo)
 - **Documentation**: [`docs/`](docs/getting-started.md)
-- **Issue Tracker**: [GitHub Issues](../../issues)
+- **Issue Tracker**: [GitHub Issues](https://github.com/dhiraj790/the-pocket-info-sales-os/issues)
