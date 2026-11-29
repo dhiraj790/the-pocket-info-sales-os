@@ -1,7 +1,7 @@
 blank_issues_enabled: false
 contact_links:
   - name: Report a Security Vulnerability
-    url: https://github.com/thepocketinfo/SalesOS/security/advisories/new
+    url: https://github.com/dhiraj790/the-pocket-info-sales-os/security/advisories/new
     about: Please report security vulnerabilities privately — never open a public issue. Check SECURITY.md for details.
   - name: Support Independent Development (Buy Me a Coffee)
     url: https://buymeacoffee.com/thepocketinfo

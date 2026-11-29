@@ -30,8 +30,8 @@ Contributions right now are especially welcome for:
 1. Fork this repository on GitHub.
 2. Clone your fork locally:
    ```powershell
-   git clone https://github.com/<your-username>/SalesOS.git
-   cd SalesOS
+   git clone https://github.com/<your-username>/the-pocket-info-sales-os.git
+   cd the-pocket-info-sales-os
    ```
 
 ### 2. Prerequisites (Windows)
